@@ -411,6 +411,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
 
   buildPasswordBoard2(BuildContext context, ServerModel model) {
     RxBool refreshHover = false.obs;
+    RxBool editHover = false.obs;
 
     final showOneTime = model.approveMode != 'click' &&
         model.verificationMethod != kUsePermanentPassword;
@@ -506,6 +507,36 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           Icons.refresh_rounded,
                           color: emmeOrange,
                           size: 21,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (!bind.isDisableSettings())
+                Padding(
+                  padding: const EdgeInsets.only(left: 6),
+                  child: Tooltip(
+                    message: 'Imposta password permanente',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () =>
+                          DesktopSettingPage.switch2page(SettingsTabKey.safety),
+                      onHover: (value) => editHover.value = value,
+                      child: Obx(
+                        () => Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: editHover.value
+                                ? const Color(0xFFFFE9D1)
+                                : const Color(0xFFFFF4E8),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.edit_rounded,
+                            color: emmeOrange,
+                            size: 20,
+                          ),
                         ),
                       ),
                     ),
