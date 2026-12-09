@@ -691,6 +691,34 @@ fn main() -> Result<(), String> {
             }
         }
 
+        //
+        // EMME EFFE - 1.6.2: interfaccia e servizio devono essere lo STESSO FILE nella STESSA cartella.
+        //
+        // Il codice recente di RustDesk (src/ipc/auth.rs) accetta sul canale IPC principale solo un
+        // processo il cui eseguibile ha lo stesso PERCORSO del server. Se l'interfaccia parte dalla
+        // copia estratta in %LOCALAPPDATA% mentre il servizio gira da Program Files, le richieste
+        // vengono scartate ("executable mismatch") e, per esempio, l'impostazione della password
+        // permanente risponde sempre "Fallito". Quindi, se il servizio e' installato e identico
+        // all'estratto, si avvia la copia INSTALLATA. Se non e' installato (UAC negato), si resta
+        // sull'estratto: in quel caso anche il server parte da quel file.
+        //
+
+        #[cfg(windows)]
+        let exe = {
+            if args.is_empty()
+                && !click_setup
+                && is_rustdesk_service_installed()
+                && installed_rustdesk_matches(&exe)
+            {
+                match installed_rustdesk_exe() {
+                    Some(p) if p.is_file() => p,
+                    _ => exe,
+                }
+            } else {
+                exe
+            }
+        };
+
         if click_setup {
             args = vec![
                 "--install".to_owned()
